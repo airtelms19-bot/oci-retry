@@ -1,7 +1,7 @@
-name: OCI Auto Retry Every 10 Mins
+name: OCI Auto Retry Loop (Every 10 Mins)
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -26,8 +26,15 @@ jobs:
           EOF
           chmod 600 ~/.oci/config
 
-      - name: Apply Stack Job
+      - name: Retry 5 Times Every 10 Minutes
         env:
           SUPPRESS_LABEL_WARNING: "True"
         run: |
-          oci resource-manager job create-apply-job --stack-id "${{ secrets.OCI_STACK_ID }}" --execution-plan-strategy AUTO_APPROVED
+          for i in {1..5}; do
+            echo "--- Attempt $i of 5 ---"
+            oci resource-manager job create-apply-job --stack-id "${{ secrets.OCI_STACK_ID }}" --execution-plan-strategy AUTO_APPROVED || true
+            if [ $i -lt 5 ]; then
+              echo "Waiting 10 minutes before next attempt..."
+              sleep 600
+            fi
+          done
