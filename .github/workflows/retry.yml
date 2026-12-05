@@ -12,7 +12,7 @@ jobs:
         run: |
           pip install oci-cli
           mkdir -p ~/.oci
-          printf "%s\n" "${{ secrets.OCI_KEY_CONTENT }}" > ~/.oci/oci_api_key.pem
+          echo "${{ secrets.OCI_KEY_CONTENT }}" | base64 -d > ~/.oci/oci_api_key.pem
           chmod 600 ~/.oci/oci_api_key.pem
           cat <<EOF > ~/.oci/config
           [DEFAULT]
