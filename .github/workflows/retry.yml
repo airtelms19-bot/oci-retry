@@ -1,7 +1,7 @@
-name: OCI Auto Retry Every 3 Mins
+name: OCI Auto Retry Every 5 Mins
 on:
   schedule:
-    - cron: '*/6 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
@@ -26,17 +26,8 @@ jobs:
           EOF
           chmod 600 ~/.oci/config
 
-      - name: Attempt 1 (0 min)
+      - name: Apply Stack Job
         env:
           SUPPRESS_LABEL_WARNING: "True"
         run: |
-          oci resource-manager job create-apply-job --stack-id "${{ secrets.OCI_STACK_ID }}" --execution-plan-strategy AUTO_APPROVED
-
-      - name: Wait 3 Minutes
-        run: sleep 180
-
-      - name: Attempt 2 (3 min)
-        env:
-          SUPPRESS_LABEL_WARNING: "True"
-        run: |
-          oci resource-manager job create-apply-job --stack-id "${{ secrets.OCI_STACK_ID }}" --execution-plan-strategy AUTO_APPROVED
+          oci resource-manager job create-apply-job --stack-id "${{ secrets.OCI_STACK_ID }}" --execution-plan-strategy AUTO_APPROVED || true
