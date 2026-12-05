@@ -9,10 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup OCI CLI & Config
+        env:
+          KEY_DATA: ${{ secrets.OCI_KEY_CONTENT }}
         run: |
           pip install oci-cli
           mkdir -p ~/.oci
-          echo "${{ secrets.OCI_KEY_CONTENT }}" | base64 -d > ~/.oci/oci_api_key.pem
+          python3 -c 'import os; open(os.path.expanduser("~/.oci/oci_api_key.pem"), "w").write(os.environ["KEY_DATA"].strip() + "\n")'
           chmod 600 ~/.oci/oci_api_key.pem
           cat <<EOF > ~/.oci/config
           [DEFAULT]
